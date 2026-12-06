@@ -1,6 +1,6 @@
 
-# Yubi VoiceGuard
-### AI Voice Agent Safety & Invariant Verification
+# VoiceGuard
+### Problem: AI Voice Agent Safety & Invariant Verification
 
 Yubi VoiceGuard is a demonstration system that analyzes voice-agent call transcripts against selected safety policies, assigns risk scores, records findings, and presents results through a CLI, Streamlit dashboard, and FastAPI service.
 
