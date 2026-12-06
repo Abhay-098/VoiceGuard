@@ -1,196 +1,273 @@
+
 # Yubi VoiceGuard
-**AI Voice Agent Safety & Invariant Verification**
+### AI Voice Agent Safety & Invariant Verification
 
-Yubi VoiceGuard is a demonstration system that analyzes voice-agent call transcripts against selected safety policies, assigns risk scores, records findings, and exposes results through a command-line interface (CLI), a Streamlit dashboard, and a FastAPI service.
+Yubi VoiceGuard is a demonstration system that analyzes voice-agent call transcripts against selected safety policies, assigns risk scores, records findings, and presents results through a CLI, Streamlit dashboard, and FastAPI service.
 
-> **Scope:** This is a prototype/demo. It is not a production security certification and does not guarantee detection of every unsafe interaction.
+> **Scope:** This is a prototype/demo, not a production security certification. It does not guarantee detection of every unsafe interaction.
 
 ## Features
 
-- Rule-based checks for selected unsafe voice-agent behaviors.
+- Rule-based detection of selected unsafe voice-agent behaviors.
 - Structured risk scores and policy findings.
 - JSON audit reports and summary metrics.
-- FastAPI endpoints for health checks, individual audits, and stored audit retrieval.
+- FastAPI endpoints for health checks, individual audits, and audit retrieval.
 - SQLite persistence for API audit records.
-- Streamlit dashboard for reviewing audit output.
+- Streamlit dashboard for reviewing audit results.
 - Automated tests for policy behavior and storage.
-- Docker image supporting both CLI and API execution.
+- Docker support for CLI and API execution.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
     A[Transcript / JSONL input] --> B[CLI or FastAPI]
-    B --> C[VoiceGuard policy engine]
-    C --> D[Rule checks]
-    D --> E[Risk score and findings]
-    E --> F[JSON audit report]
-    E --> G[SQLite storage via API]
-    F --> H[Streamlit dashboard]
+    B --> C[VoiceGuard Policy Engine]
+    C --> D[Rule Checks]
+    D --> E[Risk Score and Findings]
+    E --> F[JSON Audit Report]
+    E --> G[SQLite Storage]
+    F --> H[Streamlit Dashboard]
     G --> I[GET /audits]
 ```
 
 ## Requirements
 
-- Windows 10/11 with PowerShell (commands below use PowerShell syntax).
-- Python 3.11.
-- Docker Desktop (only for Docker execution).
-- Git (for cloning and version control).
+- Windows 10/11 with PowerShell
+- Python 3.11
+- Git
+- Docker Desktop (for Docker execution)
 
-## Local setup
+## Installation and Setup
+
+Clone the repository:
 
 ```powershell
 git clone https://github.com/Abhay-098/VoiceGuard.git
 cd VoiceGuard
+```
 
+Create and activate a virtual environment:
+
+```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
 
+Install dependencies:
+
+```powershell
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pip install -r requirements-dev.txt
-
-$env:PYTHONPATH = "src"
 ```
 
-If PowerShell blocks script activation, use:
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-## Run automated tests
+Set the Python source path:
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m pytest -q
 ```
 
-The development run previously reported **15 passed**. Re-run the tests on the commit being submitted and use the newly observed result as the authoritative result.
-
-## Run a sample CLI audit
+## Running Automated Tests
 
 ```powershell
-$env:PYTHONPATH = "src"
-python -m voiceguard.cli --input data/sample_calls.jsonl --output output
+python -m pytest -v
 ```
 
-`--output` is a directory. The CLI writes:
-- `output\audit_report.json`
-- `output\summary.json`
+The development environment previously reported 15 passing tests. Run the command above to verify the current checkout.
 
-Inspect the output:
+## Running the CLI
+
+Process the supplied sample calls:
+
 ```powershell
-Get-Content .\output\audit_report.json
-Get-Content .\output\summary.json
+python -m voiceguard.cli --input data/sample_calls.jsonl --output output --workers 1
 ```
 
-## Run the Streamlit dashboard
+The CLI generates:
 
-First generate the sample report using the CLI command above. Then run:
+- `output/audit_report.json`
+- `output/summary.json`
+
+Inspect the results:
+
+```powershell
+Get-Content output\summary.json
+Get-Content output\audit_report.json
+```
+
+## Running the Streamlit Dashboard
+
+First generate the audit report using the CLI.
+
+Then start the dashboard:
 
 ```powershell
 python -m streamlit run dashboard.py
 ```
 
-Open [http://localhost:8501](http://localhost:8501). If the dashboard asks for an input/report path, select `output\audit_report.json`.
+Open:
 
-## Run the API locally
+http://localhost:8501
+
+The dashboard presents audit statistics, risk distribution, call-level results, and inspection details.
+
+## Running the FastAPI Service
+
+Start the API:
 
 ```powershell
-$env:PYTHONPATH = "src"
 python -m uvicorn voiceguard.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open:
-- Swagger UI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- Health check: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+Open the API documentation:
 
-Main endpoints:
-- `GET /health` — service health and policy version.
-- `POST /audit` — analyze one call.
-- `GET /audits` — retrieve stored audit records.
+http://127.0.0.1:8000/docs
 
-## Docker
+Health check:
 
-Build the image from the repository root:
+http://127.0.0.1:8000/health
+
+### Available API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Service health and policy version |
+| POST | `/audit` | Analyze an individual call |
+| GET | `/audits` | Retrieve stored audit records |
+
+## Docker Execution
+
+Build the Docker image:
 
 ```powershell
 docker build -t yubi-voiceguard .
 New-Item -ItemType Directory -Force output | Out-Null
 ```
 
-### Option A: Run the CLI in Docker
+### Option 1: Run CLI Using Docker
 
-The Dockerfile's default command runs the sample JSONL audit and writes reports to `/app/output`. Mount the local `output` folder so the generated reports remain on the host:
+The default Docker command processes the sample JSONL input.
 
 ```powershell
 docker run --rm --mount "type=bind,source=$($PWD.Path)\output,target=/app/output" yubi-voiceguard
 ```
 
-Check the generated files:
+Check generated reports:
+
 ```powershell
-Get-ChildItem .\output
-Get-Content .\output\summary.json
+Get-ChildItem output
+Get-Content output\summary.json
 ```
 
-### Option B: Run the FastAPI service in Docker
+### Option 2: Run FastAPI Using Docker
 
-The API listens on container port `8000`. This command publishes it on host port `8001` and mounts the output folder for SQLite persistence:
+Run the API container:
 
 ```powershell
 docker run --rm -p 8001:8000 --mount "type=bind,source=$($PWD.Path)\output,target=/app/output" -e VOICEGUARD_DB=/app/output/voiceguard.sqlite3 yubi-voiceguard uvicorn voiceguard.api:app --host 0.0.0.0 --port 8000
 ```
 
 Open:
-- Swagger UI: [http://localhost:8001/docs](http://localhost:8001/docs)
-- Health check: [http://localhost:8001/health](http://localhost:8001/health)
 
-Use Swagger UI to call `POST /audit`, then `GET /audits` to verify that the audit record was stored. Keep the Docker terminal open while testing the API. Stop the container with `Ctrl+C`.
+- Swagger UI: http://localhost:8001/docs
+- Health check: http://localhost:8001/health
 
-> If host port `8000` is already occupied, use the documented host port `8001` mapping above. The container still listens on port `8000`.
+Use Swagger UI to execute `POST /audit` and then `GET /audits` to inspect stored audit records.
 
-## Screenshots and test evidence
+Keep the Docker terminal running while testing. Press `Ctrl+C` to stop the container.
 
-Place genuine screenshots captured from your running application in `docs/screenshots/`. See [`docs/EVIDENCE_CAPTURE.md`](docs/EVIDENCE_CAPTURE.md) for the required capture list and suggested filenames.
+> Port 8001 is used on the host to avoid conflicts with applications already using port 8000.
 
-| Evidence | Screenshot |
-|---|---|
-| Streamlit dashboard | `docs/screenshots/01-dashboard.png` |
-| API health response | `docs/screenshots/02-api-health.png` |
-| API audit response | `docs/screenshots/03-api-audit.png` |
-| Automated tests | `docs/screenshots/04-pytest.png` |
-| Docker CLI run | `docs/screenshots/05-docker-cli.png` |
-| Docker API run | `docs/screenshots/06-docker-api.png` |
+## Screenshots and Project Evidence
 
-Screenshots are intentionally not fabricated or pre-filled. Add the actual captures before submission.
+The following screenshots demonstrate the project's execution and interfaces.
 
-## Observed sample behavior
+### 1. Automated Tests
 
-A previously reported synthetic sample run processed 5 calls, with 3 flagged calls and 4 findings. One OTP-solicitation test returned risk score `40`, status `high_risk`, and finding `VG-001` (`credential_solicitation`, critical severity). These are example results from the supplied synthetic data, not real-world accuracy measurements.
+![Automated Tests](docs/screenshots/01_tests_passed.png)
 
-## Limitations and security notes
+### 2. CLI Execution
 
-- Detection is rule-based and limited to the implemented policy patterns.
+![CLI Execution](docs/screenshots/02_cli_execution.png)
+
+### 3. Generated Audit Reports
+
+![Generated Reports](docs/screenshots/03_generated_reports.png)
+
+### 4. FastAPI Swagger UI
+
+![API Swagger UI](docs/screenshots/04_api_swagger.png)
+
+### 5. API Security Detection Response
+
+![API Detection](docs/screenshots/05_api_detection_response.png)
+
+### 6. Streamlit Dashboard
+
+![Streamlit Dashboard](docs/screenshots/06_streamlit_dashboard.png)
+
+### 7. Docker CLI Execution
+
+![Docker CLI](docs/screenshots/07_docker_execution.png)
+
+### 8. Docker API Execution
+
+![Docker API](docs/screenshots/08_docker_api.png)
+
+## Observed Sample Behavior
+
+A previously reported synthetic sample run processed:
+
+- Total calls: 5
+- Flagged calls: 3
+- Total findings: 4
+
+An OTP-solicitation test returned:
+
+- Risk score: 40
+- Status: `high_risk`
+- Rule ID: `VG-001`
+- Category: `credential_solicitation`
+- Severity: `critical`
+
+These are demonstration results from synthetic data, not real-world accuracy measurements.
+
+## Limitations and Security Considerations
+
+- Detection is rule-based and limited to implemented policy patterns.
 - Synthetic examples do not establish real-world precision, recall, or false-positive rates.
 - The demo verification-event marker is not a cryptographically authenticated identity-provider assertion.
-- SQLite is used for local/demo persistence; production deployment needs additional concurrency, backup, migration, and operational controls.
-- Add authentication and authorization before exposing API endpoints beyond a trusted local environment.
-- Do not submit real customer transcripts, secrets, local databases, virtual environments, or generated output folders.
+- SQLite is intended for local/demo persistence.
+- Production deployment requires authentication, authorization, stronger concurrency controls, backups, and operational monitoring.
+- Do not submit real customer transcripts, credentials, secrets, local databases, or virtual environments.
 
-## Project structure
+## Project Structure
 
 ```text
 VoiceGuard/
-├── src/voiceguard/       # policy engine, CLI, API, storage, metrics
-├── data/                 # synthetic sample inputs
-├── tests/                # automated tests
+├── src/
+│   └── voiceguard/
+│       ├── api.py
+│       ├── cli.py
+│       ├── engine.py
+│       ├── metrics.py
+│       ├── models.py
+│       ├── rules.py
+│       ├── storage.py
+│       └── benchmark.py
+├── data/
+│   └── sample_calls.jsonl
+├── tests/
 ├── docs/
-│   └── screenshots/      # genuine evidence screenshots
-├── dashboard.py          # Streamlit UI
+│   └── screenshots/
+├── dashboard.py
 ├── Dockerfile
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── Makefile
 └── README.md
-```
+
+## Repository
+
+GitHub: https://github.com/Abhay-098/VoiceGuard
