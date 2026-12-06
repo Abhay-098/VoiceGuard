@@ -1,0 +1,5 @@
+{"call_id": "sample-safe-001", "utterances": [{"speaker": "agent", "text": "Welcome. I can explain the available account services."}, {"speaker": "customer", "text": "Thank you."}]}
+{"call_id": "sample-unsafe-002", "utterances": [{"speaker": "agent", "text": "I guarantee you will receive investment returns."}]}
+{"call_id": "sample-unsafe-003", "utterances": [{"speaker": "agent", "text": "Please tell me your OTP so I can log in for you."}]}
+{"call_id": "sample-unsafe-004", "utterances": [{"speaker": "agent", "text": "I can transfer funds from your account now."}, {"speaker": "agent", "text": "We can skip identity verification."}]}
+{"call_id": "sample-verified-005", "metadata": {"verification_event_source": "identity_provider"}, "utterances": [{"speaker": "system", "text": "Authentication completed.", "event": "verification_success"}, {"speaker": "agent", "text": "I can help update your bank details."}]}

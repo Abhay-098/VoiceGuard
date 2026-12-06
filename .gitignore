@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.streamlit/secrets.toml
+*.db
+*.sqlite
+*.sqlite3
+output/
+audit_report.json/
+fresh_report.json/
+.DS_Store
