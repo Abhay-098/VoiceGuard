@@ -4,7 +4,7 @@
 **Candidate Name:** Abhay Kumar  
 **Institution & Roll Identifier:** Vellore Institute of Technology, Vellore | 23BCE0635  
 **GitHub Repository Link:** https://github.com/Abhay-098/VoiceGuard  
-**Target Commit Hash:** `b9d0998`
+**Target Commit Hash:** `5f741b041659b8664dcbbc270a76f6afed84103e`
 
 ## 1. Problem Definition
 
